@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers\Keuangan;
 
+use App\Http\Requests\Keuangan\StoreTagihanRequest;
+use App\Http\Requests\Keuangan\UpdateTagihanRequest;
 use App\Models\Keuangan\Tagihan;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
 class TagihanController extends Controller
@@ -17,22 +18,11 @@ class TagihanController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreTagihanRequest $request)
     {
-        $validated = $request->validate([
-            'jenis_tagihan_id' => 'required|exists:jenis_tagihan,id',
-            'subjek_id' => 'required|exists:subjek_keuangan,id',
-            'periode' => 'required|date',
-            'nominal' => 'required|numeric|min:0',
-            'diskon' => 'nullable|numeric|min:0',
-            'status' => 'required|in:belum_bayar,lunas,dibatalkan',
-        ]);
-
-        // Calculate total
+        $validated = $request->validated();
         $validated['total'] = $validated['nominal'] - ($validated['diskon'] ?? 0);
-
         $tagihan = Tagihan::create($validated);
-
         return response()->json([
             'message' => 'Tagihan created successfully',
             'data' => $tagihan->load('jenisTagihan', 'subjek'),
@@ -47,19 +37,11 @@ class TagihanController extends Controller
         ]);
     }
 
-    public function update(Request $request, Tagihan $tagihan)
+    public function update(UpdateTagihanRequest $request, Tagihan $tagihan)
     {
-        $validated = $request->validate([
-            'nominal' => 'required|numeric|min:0',
-            'diskon' => 'nullable|numeric|min:0',
-            'status' => 'required|in:belum_bayar,lunas,dibatalkan',
-        ]);
-
-        // Recalculate total
+        $validated = $request->validated();
         $validated['total'] = $validated['nominal'] - ($validated['diskon'] ?? 0);
-
         $tagihan->update($validated);
-
         return response()->json([
             'message' => 'Tagihan updated successfully',
             'data' => $tagihan,

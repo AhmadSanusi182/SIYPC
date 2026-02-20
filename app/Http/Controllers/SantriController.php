@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SantriUpdateRequest;
+use App\Http\Requests\StoreSantriRequest;
 use App\Models\Santri;
-use Illuminate\Http\Request;
 
 class SantriController extends Controller
 {
@@ -22,22 +23,9 @@ class SantriController extends Controller
     /**
      * Store a newly created santri.
      */
-    public function store(Request $request)
+    public function store(StoreSantriRequest $request)
     {
-        $validated = $request->validate([
-            'user_id' => 'required|exists:users,id|unique:santri,user_id',
-            'noru' => 'required|unique:santri,noru',
-            'orang_tua_id' => 'required|exists:orang_tua,id',
-            'no_hp' => 'nullable|string',
-            'tempat_lahir' => 'nullable|string',
-            'tanggal_lahir' => 'nullable|date',
-            'jenis_kelamin' => 'nullable|in:L,P',
-            'agama' => 'nullable|string',
-            'status' => 'nullable|in:aktif,tidak_aktif',
-        ]);
-
-        $santri = Santri::create($validated);
-
+        $santri = Santri::create($request->validated());
         return response()->json([
             'message' => 'Santri created successfully',
             'data' => $santri->load('user', 'orangTua'),
@@ -58,18 +46,9 @@ class SantriController extends Controller
     /**
      * Update the specified santri.
      */
-    public function update(Request $request, Santri $santri)
+    public function update(SantriUpdateRequest $request, Santri $santri)
     {
-        $validated = $request->validate([
-            'noru' => 'unique:santri,noru,' . $santri->id,
-            'orang_tua_id' => 'exists:orang_tua,id',
-            'no_hp' => 'nullable|string',
-            'tempat_lahir' => 'nullable|string',
-            'tanggal_lahir' => 'nullable|date',
-            'jenis_kelamin' => 'nullable|in:L,P',
-            'agama' => 'nullable|string',
-            'status' => 'nullable|in:aktif,tidak_aktif',
-        ]);
+        $validated = $request->validated();
 
         $santri->update($validated);
 

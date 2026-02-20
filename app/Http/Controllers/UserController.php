@@ -35,14 +35,9 @@ class UserController extends Controller
     /**
      * Assign role to user.
      */
-    public function assignRole(Request $request, User $user)
+    public function assignRole(\App\Http\Requests\AssignRoleRequest $request, User $user)
     {
-        $request->validate([
-            'role' => 'required|exists:roles,name',
-        ]);
-
         $user->syncRoles($request->role);
-
         return response()->json([
             'message' => 'Role assigned successfully',
             'data' => $user->load('roles'),

@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers\Keuangan;
 
+use App\Http\Requests\Keuangan\StoreJenisTagihanRequest;
+use App\Http\Requests\Keuangan\UpdateJenisTagihanRequest;
 use App\Models\Keuangan\JenisTagihan;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
 class JenisTagihanController extends Controller
@@ -17,16 +18,9 @@ class JenisTagihanController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreJenisTagihanRequest $request)
     {
-        $validated = $request->validate([
-            'nama' => 'required|string|unique:jenis_tagihan,nama',
-            'kategori' => 'required|string',
-            'is_bulanan' => 'boolean',
-        ]);
-
-        $jenisTagihan = JenisTagihan::create($validated);
-
+        $jenisTagihan = JenisTagihan::create($request->validated());
         return response()->json([
             'message' => 'Jenis Tagihan created successfully',
             'data' => $jenisTagihan,
@@ -41,16 +35,9 @@ class JenisTagihanController extends Controller
         ]);
     }
 
-    public function update(Request $request, JenisTagihan $jenisTagihan)
+    public function update(UpdateJenisTagihanRequest $request, JenisTagihan $jenisTagihan)
     {
-        $validated = $request->validate([
-            'nama' => 'required|string|unique:jenis_tagihan,nama,' . $jenisTagihan->id,
-            'kategori' => 'required|string',
-            'is_bulanan' => 'boolean',
-        ]);
-
-        $jenisTagihan->update($validated);
-
+        $jenisTagihan->update($request->validated());
         return response()->json([
             'message' => 'Jenis Tagihan updated successfully',
             'data' => $jenisTagihan,

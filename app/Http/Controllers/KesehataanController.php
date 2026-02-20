@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreKesehatanRequest;
 use App\Models\Kesehatan;
-use Illuminate\Http\Request;
 
 class KesehataanController extends Controller
 {
@@ -22,21 +22,9 @@ class KesehataanController extends Controller
     /**
      * Store a newly created health record.
      */
-    public function store(Request $request)
+    public function store(StoreKesehatanRequest $request)
     {
-        $validated = $request->validate([
-            'santri_id' => 'required|exists:santri,id',
-            'tanggal_periksa' => 'required|date',
-            'berat_badan' => 'nullable|numeric|min:0',
-            'tinggi_badan' => 'nullable|numeric|min:0',
-            'golongan_darah' => 'nullable|in:A,B,AB,O',
-            'riwayat_penyakit' => 'nullable|string',
-            'alergi' => 'nullable|string',
-            'catatan_kesehatan' => 'nullable|string',
-        ]);
-
-        $kesehatan = Kesehatan::create($validated);
-
+        $kesehatan = Kesehatan::create($request->validated());
         return response()->json([
             'message' => 'Health record created successfully',
             'data' => $kesehatan->load('santri'),
@@ -57,20 +45,9 @@ class KesehataanController extends Controller
     /**
      * Update the specified health record.
      */
-    public function update(Request $request, Kesehatan $kesehatan)
+    public function update(\App\Http\Requests\UpdateKesehatanRequest $request, Kesehatan $kesehatan)
     {
-        $validated = $request->validate([
-            'tanggal_periksa' => 'date',
-            'berat_badan' => 'nullable|numeric|min:0',
-            'tinggi_badan' => 'nullable|numeric|min:0',
-            'golongan_darah' => 'nullable|in:A,B,AB,O',
-            'riwayat_penyakit' => 'nullable|string',
-            'alergi' => 'nullable|string',
-            'catatan_kesehatan' => 'nullable|string',
-        ]);
-
-        $kesehatan->update($validated);
-
+        $kesehatan->update($request->validated());
         return response()->json([
             'message' => 'Health record updated successfully',
             'data' => $kesehatan->load('santri'),

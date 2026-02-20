@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers\Akademik;
 
+use App\Http\Requests\Akademik\StoreMapelRequest;
+use App\Http\Requests\Akademik\UpdateMapelRequest;
 use App\Models\Akademik\Mapel;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
 class MapelController extends Controller
@@ -17,17 +18,9 @@ class MapelController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreMapelRequest $request)
     {
-        $validated = $request->validate([
-            'nama' => 'required|string',
-            'kode' => 'required|string|unique:mapel,kode',
-            'kkm' => 'required|integer|between:0,100',
-            'jenjang_id' => 'required|exists:jenjang,id',
-        ]);
-
-        $mapel = Mapel::create($validated);
-
+        $mapel = Mapel::create($request->validated());
         return response()->json([
             'message' => 'Mapel created successfully',
             'data' => $mapel->load('jenjang'),
@@ -42,17 +35,9 @@ class MapelController extends Controller
         ]);
     }
 
-    public function update(Request $request, Mapel $mapel)
+    public function update(UpdateMapelRequest $request, Mapel $mapel)
     {
-        $validated = $request->validate([
-            'nama' => 'required|string',
-            'kode' => 'required|string|unique:mapel,kode,' . $mapel->id,
-            'kkm' => 'required|integer|between:0,100',
-            'jenjang_id' => 'required|exists:jenjang,id',
-        ]);
-
-        $mapel->update($validated);
-
+        $mapel->update($request->validated());
         return response()->json([
             'message' => 'Mapel updated successfully',
             'data' => $mapel->load('jenjang'),

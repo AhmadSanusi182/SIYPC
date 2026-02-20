@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers\Akademik;
 
+use App\Http\Requests\Akademik\StoreJenjangRequest;
+use App\Http\Requests\Akademik\UpdateJenjangRequest;
 use App\Models\Akademik\Jenjang;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
 class JenjangController extends Controller
@@ -17,14 +18,9 @@ class JenjangController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreJenjangRequest $request)
     {
-        $validated = $request->validate([
-            'nama' => 'required|string|unique:jenjang,nama',
-        ]);
-
-        $jenjang = Jenjang::create($validated);
-
+        $jenjang = Jenjang::create($request->validated());
         return response()->json([
             'message' => 'Jenjang created successfully',
             'data' => $jenjang,
@@ -39,14 +35,9 @@ class JenjangController extends Controller
         ]);
     }
 
-    public function update(Request $request, Jenjang $jenjang)
+    public function update(UpdateJenjangRequest $request, Jenjang $jenjang)
     {
-        $validated = $request->validate([
-            'nama' => 'required|string|unique:jenjang,nama,' . $jenjang->id,
-        ]);
-
-        $jenjang->update($validated);
-
+        $jenjang->update($request->validated());
         return response()->json([
             'message' => 'Jenjang updated successfully',
             'data' => $jenjang,

@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\GuruUpdateRequest;
+use App\Http\Requests\StoreGuruRequest;
 use App\Models\Guru;
-use Illuminate\Http\Request;
 
 class GuruController extends Controller
 {
@@ -22,22 +23,9 @@ class GuruController extends Controller
     /**
      * Store a newly created teacher.
      */
-    public function store(Request $request)
+    public function store(StoreGuruRequest $request)
     {
-        $validated = $request->validate([
-            'user_id' => 'required|exists:users,id|unique:guru,user_id',
-            'nip' => 'required|unique:guru,nip',
-            'nipy' => 'nullable|unique:guru,nipy',
-            'no_hp' => 'nullable|string',
-            'tempat_lahir' => 'nullable|string',
-            'tanggal_lahir' => 'nullable|date',
-            'jenis_kelamin' => 'nullable|in:L,P',
-            'agama' => 'nullable|string',
-            'status' => 'nullable|in:aktif,tidak_aktif',
-        ]);
-
-        $guru = Guru::create($validated);
-
+        $guru = Guru::create($request->validated());
         return response()->json([
             'message' => 'Teacher created successfully',
             'data' => $guru->load('user', 'mapel'),
@@ -58,18 +46,9 @@ class GuruController extends Controller
     /**
      * Update the specified teacher.
      */
-    public function update(Request $request, Guru $guru)
+    public function update(GuruUpdateRequest $request, Guru $guru)
     {
-        $validated = $request->validate([
-            'nip' => 'unique:guru,nip,' . $guru->id,
-            'nipy' => 'nullable|unique:guru,nipy,' . $guru->id,
-            'no_hp' => 'nullable|string',
-            'tempat_lahir' => 'nullable|string',
-            'tanggal_lahir' => 'nullable|date',
-            'jenis_kelamin' => 'nullable|in:L,P',
-            'agama' => 'nullable|string',
-            'status' => 'nullable|in:aktif,tidak_aktif',
-        ]);
+        $validated = $request->validated();
 
         $guru->update($validated);
 

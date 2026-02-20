@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Keuangan;
 
+use App\Http\Requests\Keuangan\StorePembayaranRequest;
 use App\Models\Keuangan\Pembayaran;
 use App\Models\Keuangan\Tagihan;
 use Illuminate\Http\Request;
@@ -18,17 +19,10 @@ class PembayaranController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StorePembayaranRequest $request)
     {
-        $validated = $request->validate([
-            'tagihan_id' => 'required|exists:tagihan,id',
-            'tanggal_bayar' => 'required|date',
-            'jumlah_bayar' => 'required|numeric|min:0',
-            'metode_pembayaran' => 'required|string',
-        ]);
-
+        $validated = $request->validated();
         $tagihan = Tagihan::find($validated['tagihan_id']);
-
         // Validate payment amount
         $totalPaid = $tagihan->pembayaran()->sum('jumlah_bayar');
         if ($totalPaid + $validated['jumlah_bayar'] > $tagihan->total) {
@@ -36,15 +30,12 @@ class PembayaranController extends Controller
                 'message' => 'Payment amount exceeds total invoice',
             ], 422);
         }
-
         $pembayaran = Pembayaran::create($validated);
-
         // Check if fully paid
         $newTotal = $tagihan->pembayaran()->sum('jumlah_bayar') + $validated['jumlah_bayar'];
         if ($newTotal >= $tagihan->total) {
             $tagihan->update(['status' => 'lunas']);
         }
-
         return response()->json([
             'message' => 'Pembayaran created successfully',
             'data' => $pembayaran->load('tagihan'),

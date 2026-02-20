@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers\Akademik;
 
+use App\Http\Requests\Akademik\StoreNilaiRequest;
+use App\Http\Requests\Akademik\UpdateNilaiRequest;
 use App\Models\Akademik\Nilai;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
 class NilaiController extends Controller
@@ -17,20 +18,9 @@ class NilaiController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreNilaiRequest $request)
     {
-        $validated = $request->validate([
-            'siswa_id' => 'required|exists:siswa,id',
-            'mapel_id' => 'required|exists:mapel,id',
-            'jenis_nilai_id' => 'required|exists:jenis_nilai,id',
-            'tahun_ajaran_id' => 'required|exists:tahun_ajaran,id',
-            'rombel_id' => 'required|exists:rombel,id',
-            'nilai' => 'required|numeric|between:0,100',
-            'semester' => 'required|in:1,2',
-        ]);
-
-        $nilai = Nilai::create($validated);
-
+        $nilai = Nilai::create($request->validated());
         return response()->json([
             'message' => 'Nilai created successfully',
             'data' => $nilai->load('siswa', 'mapel', 'jenisNilai'),
@@ -45,15 +35,9 @@ class NilaiController extends Controller
         ]);
     }
 
-    public function update(Request $request, Nilai $nilai)
+    public function update(UpdateNilaiRequest $request, Nilai $nilai)
     {
-        $validated = $request->validate([
-            'nilai' => 'required|numeric|between:0,100',
-            'semester' => 'required|in:1,2',
-        ]);
-
-        $nilai->update($validated);
-
+        $nilai->update($request->validated());
         return response()->json([
             'message' => 'Nilai updated successfully',
             'data' => $nilai->load('siswa', 'mapel', 'jenisNilai'),

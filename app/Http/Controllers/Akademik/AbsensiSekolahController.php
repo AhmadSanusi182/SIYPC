@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers\Akademik;
 
+use App\Http\Requests\Akademik\StoreAbsensiSekolahRequest;
+use App\Http\Requests\Akademik\UpdateAbsensiSekolahRequest;
 use App\Models\Akademik\AbsensiSekolah;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
 class AbsensiSekolahController extends Controller
@@ -17,18 +18,9 @@ class AbsensiSekolahController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreAbsensiSekolahRequest $request)
     {
-        $validated = $request->validate([
-            'siswa_id' => 'required|exists:siswa,id',
-            'jadwal_mengajar_id' => 'required|exists:jadwal_mengajar,id',
-            'tanggal' => 'required|date',
-            'status' => 'required|in:hadir,izin,sakit,alpha',
-            'keterangan' => 'nullable|string',
-        ]);
-
-        $absensi = AbsensiSekolah::create($validated);
-
+        $absensi = AbsensiSekolah::create($request->validated());
         return response()->json([
             'message' => 'Absensi created successfully',
             'data' => $absensi->load('siswa', 'jadwalMengajar'),
@@ -43,15 +35,9 @@ class AbsensiSekolahController extends Controller
         ]);
     }
 
-    public function update(Request $request, AbsensiSekolah $absensi)
+    public function update(UpdateAbsensiSekolahRequest $request, AbsensiSekolah $absensi)
     {
-        $validated = $request->validate([
-            'status' => 'required|in:hadir,izin,sakit,alpha',
-            'keterangan' => 'nullable|string',
-        ]);
-
-        $absensi->update($validated);
-
+        $absensi->update($request->validated());
         return response()->json([
             'message' => 'Absensi updated successfully',
             'data' => $absensi,

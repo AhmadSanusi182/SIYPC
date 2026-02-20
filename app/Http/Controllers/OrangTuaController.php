@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreOrangTuaRequest;
+use App\Http\Requests\UpdateOrangTuaRequest;
 use App\Models\OrangTua;
-use Illuminate\Http\Request;
 
 class OrangTuaController extends Controller
 {
@@ -22,24 +23,9 @@ class OrangTuaController extends Controller
     /**
      * Store a newly created parent.
      */
-    public function store(Request $request)
+    public function store(StoreOrangTuaRequest $request)
     {
-        $validated = $request->validate([
-            'user_id' => 'required|exists:users,id|unique:orang_tua,user_id',
-            'nik' => 'required|unique:orang_tua,nik',
-            'hubungan' => 'nullable|string',
-            'pekerjaan' => 'nullable|string',
-            'no_hp' => 'nullable|string',
-            'tempat_lahir' => 'nullable|string',
-            'tanggal_lahir' => 'nullable|date',
-            'jenis_kelamin' => 'nullable|in:L,P',
-            'agama' => 'nullable|string',
-            'pendidikan' => 'nullable|string',
-            'status' => 'nullable|in:aktif,tidak_aktif',
-        ]);
-
-        $orangTua = OrangTua::create($validated);
-
+        $orangTua = OrangTua::create($request->validated());
         return response()->json([
             'message' => 'Parent created successfully',
             'data' => $orangTua->load('user', 'alamat'),
@@ -60,23 +46,9 @@ class OrangTuaController extends Controller
     /**
      * Update the specified parent.
      */
-    public function update(Request $request, OrangTua $orangTua)
+    public function update(UpdateOrangTuaRequest $request, OrangTua $orangTua)
     {
-        $validated = $request->validate([
-            'nik' => 'unique:orang_tua,nik,' . $orangTua->id,
-            'hubungan' => 'nullable|string',
-            'pekerjaan' => 'nullable|string',
-            'no_hp' => 'nullable|string',
-            'tempat_lahir' => 'nullable|string',
-            'tanggal_lahir' => 'nullable|date',
-            'jenis_kelamin' => 'nullable|in:L,P',
-            'agama' => 'nullable|string',
-            'pendidikan' => 'nullable|string',
-            'status' => 'nullable|in:aktif,tidak_aktif',
-        ]);
-
-        $orangTua->update($validated);
-
+        $orangTua->update($request->validated());
         return response()->json([
             'message' => 'Parent updated successfully',
             'data' => $orangTua->load('user', 'alamat'),

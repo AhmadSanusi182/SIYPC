@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\LoginRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -13,24 +14,16 @@ class AuthController extends Controller
     /**
      * Login user and get API token.
      */
-    public function login(Request $request)
+    public function login(LoginRequest $request)
     {
-        $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
-        ]);
-
         $user = User::where('email', $request->email)->first();
-
         if (!$user || !Hash::check($request->password, $user->password)) {
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are invalid.'],
             ]);
         }
-
         // Create a simple token (in production, use Sanctum or JWT)
         $token = base64_encode($user->id . ':' . Str::random(60));
-
         return response()->json([
             'message' => 'Login successful',
             'data' => [

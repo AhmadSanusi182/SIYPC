@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SiswaUpdateRequest;
+use App\Http\Requests\StoreSiswaRequest;
 use App\Models\Siswa;
-use Illuminate\Http\Request;
 
 class SiswaController extends Controller
 {
@@ -22,24 +23,9 @@ class SiswaController extends Controller
     /**
      * Store a newly created student.
      */
-    public function store(Request $request)
+    public function store(StoreSiswaRequest $request)
     {
-        $validated = $request->validate([
-            'user_id' => 'required|exists:users,id|unique:siswa,user_id',
-            'nis' => 'required|unique:siswa,nis',
-            'nisn' => 'nullable|unique:siswa,nisn',
-            'kelas_id' => 'required|exists:kelas,id',
-            'orang_tua_id' => 'required|exists:orang_tua,id',
-            'no_hp' => 'nullable|string',
-            'tempat_lahir' => 'nullable|string',
-            'tanggal_lahir' => 'nullable|date',
-            'jenis_kelamin' => 'nullable|in:L,P',
-            'agama' => 'nullable|string',
-            'status' => 'nullable|in:aktif,tidak_aktif',
-        ]);
-
-        $siswa = Siswa::create($validated);
-
+        $siswa = Siswa::create($request->validated());
         return response()->json([
             'message' => 'Student created successfully',
             'data' => $siswa->load('user', 'kelas', 'orangTua', 'rombel'),
@@ -60,20 +46,9 @@ class SiswaController extends Controller
     /**
      * Update the specified student.
      */
-    public function update(Request $request, Siswa $siswa)
+    public function update(SiswaUpdateRequest $request, Siswa $siswa)
     {
-        $validated = $request->validate([
-            'nis' => 'unique:siswa,nis,' . $siswa->id,
-            'nisn' => 'nullable|unique:siswa,nisn,' . $siswa->id,
-            'kelas_id' => 'exists:kelas,id',
-            'orang_tua_id' => 'exists:orang_tua,id',
-            'no_hp' => 'nullable|string',
-            'tempat_lahir' => 'nullable|string',
-            'tanggal_lahir' => 'nullable|date',
-            'jenis_kelamin' => 'nullable|in:L,P',
-            'agama' => 'nullable|string',
-            'status' => 'nullable|in:aktif,tidak_aktif',
-        ]);
+        $validated = $request->validated();
 
         $siswa->update($validated);
 

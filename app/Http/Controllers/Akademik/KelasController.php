@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers\Akademik;
 
+use App\Http\Requests\Akademik\StoreKelasRequest;
+use App\Http\Requests\Akademik\UpdateKelasRequest;
 use App\Models\Akademik\Kelas;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
 class KelasController extends Controller
@@ -17,16 +18,9 @@ class KelasController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreKelasRequest $request)
     {
-        $validated = $request->validate([
-            'nama' => 'required|string',
-            'kode' => 'required|string|unique:kelas,kode',
-            'jenjang_id' => 'required|exists:jenjang,id',
-        ]);
-
-        $kelas = Kelas::create($validated);
-
+        $kelas = Kelas::create($request->validated());
         return response()->json([
             'message' => 'Kelas created successfully',
             'data' => $kelas->load('jenjang'),
@@ -41,16 +35,9 @@ class KelasController extends Controller
         ]);
     }
 
-    public function update(Request $request, Kelas $kelas)
+    public function update(UpdateKelasRequest $request, Kelas $kelas)
     {
-        $validated = $request->validate([
-            'nama' => 'required|string',
-            'kode' => 'required|string|unique:kelas,kode,' . $kelas->id,
-            'jenjang_id' => 'required|exists:jenjang,id',
-        ]);
-
-        $kelas->update($validated);
-
+        $kelas->update($request->validated());
         return response()->json([
             'message' => 'Kelas updated successfully',
             'data' => $kelas->load('jenjang'),

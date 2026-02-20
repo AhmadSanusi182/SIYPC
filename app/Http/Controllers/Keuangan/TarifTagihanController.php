@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers\Keuangan;
 
+use App\Http\Requests\Keuangan\StoreTarifTagihanRequest;
+use App\Http\Requests\Keuangan\UpdateTarifTagihanRequest;
 use App\Models\Keuangan\TarifTagihan;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
 class TarifTagihanController extends Controller
@@ -17,19 +18,9 @@ class TarifTagihanController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreTarifTagihanRequest $request)
     {
-        $validated = $request->validate([
-            'jenis_tagihan_id' => 'required|exists:jenis_tagihan,id',
-            'jenjang_id' => 'required|exists:jenjang,id',
-            'kelas_id' => 'required|exists:kelas,id',
-            'nominal' => 'required|numeric|min:0',
-            'berlaku_mulai' => 'required|date',
-            'berlaku_sampai' => 'required|date|after:berlaku_mulai',
-        ]);
-
-        $tarif = TarifTagihan::create($validated);
-
+        $tarif = TarifTagihan::create($request->validated());
         return response()->json([
             'message' => 'Tarif Tagihan created successfully',
             'data' => $tarif->load('jenisTagihan', 'jenjang', 'kelas'),
@@ -44,16 +35,9 @@ class TarifTagihanController extends Controller
         ]);
     }
 
-    public function update(Request $request, TarifTagihan $tarif)
+    public function update(UpdateTarifTagihanRequest $request, TarifTagihan $tarif)
     {
-        $validated = $request->validate([
-            'nominal' => 'required|numeric|min:0',
-            'berlaku_mulai' => 'required|date',
-            'berlaku_sampai' => 'required|date|after:berlaku_mulai',
-        ]);
-
-        $tarif->update($validated);
-
+        $tarif->update($request->validated());
         return response()->json([
             'message' => 'Tarif Tagihan updated successfully',
             'data' => $tarif->load('jenisTagihan', 'jenjang', 'kelas'),
